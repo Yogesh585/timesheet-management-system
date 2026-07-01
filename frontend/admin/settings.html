@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — Timesheet Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+<div class="sidebar-overlay"></div>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">T</div>
+        <span class="sidebar-brand">Timesheet Pro</span>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-label">Main</div>
+        <a href="dashboard.html" class="menu-item"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a href="employees.html" class="menu-item"><i class="bi bi-people-fill"></i> Employees</a>
+        <div class="menu-label">Management</div>
+        <a href="timesheets.html" class="menu-item"><i class="bi bi-clock-history"></i> Timesheets</a>
+        <a href="leaves.html" class="menu-item"><i class="bi bi-calendar-check-fill"></i> Leaves</a>
+        <div class="menu-label">Analytics</div>
+        <a href="reports.html" class="menu-item"><i class="bi bi-bar-chart-line-fill"></i> Reports</a>
+        <a href="settings.html" class="menu-item active"><i class="bi bi-gear-fill"></i> Settings</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="sidebar-toggle"><i class="bi bi-list"></i></button>
+            <h1>Settings</h1>
+        </div>
+        <div class="topbar-right">
+            <button class="theme-toggle"><i class="bi bi-sun-fill"></i></button>
+            <div class="profile-dropdown">
+                <button class="profile-btn">
+                    <div class="profile-avatar">A</div>
+                    <div><div class="profile-name">Admin</div><div class="profile-role">ADMIN</div></div>
+                </button>
+                <div class="dropdown-menu-custom">
+                    <button class="dropdown-item-custom danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">System Settings</h2>
+                <p class="page-subtitle">Manage departments, designations, and system configuration</p>
+            </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+
+            <!-- Departments -->
+            <div class="glass-card">
+                <div class="card-header-custom">
+                    <h3 class="card-title-custom"><i class="bi bi-building"></i> Departments</h3>
+                </div>
+                <div id="departmentList" class="mb-16">
+                    <p class="text-muted" style="font-size:13px">Loading departments...</p>
+                </div>
+            </div>
+
+            <!-- Designations -->
+            <div class="glass-card">
+                <div class="card-header-custom">
+                    <h3 class="card-title-custom"><i class="bi bi-person-badge"></i> Designations</h3>
+                </div>
+                <div id="designationList" class="mb-16">
+                    <p class="text-muted" style="font-size:13px">Loading designations...</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- System Info -->
+        <div class="glass-card mt-24">
+            <div class="card-header-custom">
+                <h3 class="card-title-custom"><i class="bi bi-info-circle"></i> System Information</h3>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Application</span>
+                    <span class="profile-detail-value">Timesheet Pro v1.0</span>
+                </div>
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Backend</span>
+                    <span class="profile-detail-value">Python Flask</span>
+                </div>
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Database</span>
+                    <span class="profile-detail-value">MySQL</span>
+                </div>
+                <div class="profile-detail">
+                    <span class="profile-detail-label">Authentication</span>
+                    <span class="profile-detail-value">JWT (24h expiry)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    if (!checkAdminAuth()) return;
+
+    // Load departments
+    const deptRes = await apiRequest("/employees/departments");
+    if (deptRes && deptRes.status === "success") {
+        const list = document.getElementById("departmentList");
+        list.innerHTML = deptRes.data.map(d => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">
+                <span style="font-size:14px;font-weight:500;color:var(--text-heading)">${d.department_name}</span>
+                <span style="font-size:12px;color:var(--text-muted)">${d.employee_count || 0} employees</span>
+            </div>
+        `).join("");
+    }
+
+    // Load designations
+    const desigRes = await apiRequest("/employees/designations");
+    if (desigRes && desigRes.status === "success") {
+        const list = document.getElementById("designationList");
+        list.innerHTML = desigRes.data.map(d => `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-light)">
+                <span style="font-size:14px;font-weight:500;color:var(--text-heading)">${d.designation_name}</span>
+                <span style="font-size:12px;color:var(--text-muted)">${d.employee_count || 0} employees</span>
+            </div>
+        `).join("");
+    }
+});
+</script>
+</body>
+</html>

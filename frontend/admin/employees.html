@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management — Timesheet Pro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+
+<div class="sidebar-overlay"></div>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">T</div>
+        <span class="sidebar-brand">Timesheet Pro</span>
+    </div>
+    <div class="sidebar-menu">
+        <div class="menu-label">Main</div>
+        <a href="dashboard.html" class="menu-item"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+        <a href="employees.html" class="menu-item active"><i class="bi bi-people-fill"></i> Employees</a>
+        <div class="menu-label">Management</div>
+        <a href="timesheets.html" class="menu-item"><i class="bi bi-clock-history"></i> Timesheets</a>
+        <a href="leaves.html" class="menu-item"><i class="bi bi-calendar-check-fill"></i> Leaves</a>
+        <div class="menu-label">Analytics</div>
+        <a href="reports.html" class="menu-item"><i class="bi bi-bar-chart-line-fill"></i> Reports</a>
+        <a href="settings.html" class="menu-item"><i class="bi bi-gear-fill"></i> Settings</a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="sidebar-toggle"><i class="bi bi-list"></i></button>
+            <h1>Employee Management</h1>
+        </div>
+        <div class="topbar-right">
+            <button class="theme-toggle"><i class="bi bi-sun-fill"></i></button>
+            <div class="profile-dropdown">
+                <button class="profile-btn">
+                    <div class="profile-avatar">A</div>
+                    <div><div class="profile-name">Admin</div><div class="profile-role">ADMIN</div></div>
+                </button>
+                <div class="dropdown-menu-custom">
+                    <button class="dropdown-item-custom danger" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-content">
+        <div class="page-header">
+            <div>
+                <h2 class="page-title">Employees</h2>
+                <p class="page-subtitle">Manage your team members</p>
+            </div>
+            <button class="btn-primary-custom" onclick="openAddModal()">
+                <i class="bi bi-person-plus-fill"></i> Add Employee
+            </button>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <div class="table-toolbar">
+                <div class="table-filters">
+                    <input type="text" id="empSearch" class="table-search" placeholder="Search employees...">
+                    <select id="deptFilter" class="filter-select"><option value="">All Departments</option></select>
+                    <select id="statusFilter" class="filter-select">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Employee ID</th>
+                        <th>Department</th>
+                        <th>Designation</th>
+                        <th>Mobile</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTable">
+                    <tr><td colspan="7" class="text-center text-muted" style="padding:40px">Loading...</td></tr>
+                </tbody>
+            </table>
+            <div id="employeePagination"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add/Edit Employee Modal -->
+<div class="modal-overlay" id="employeeModal">
+    <div class="modal-container">
+        <div class="modal-header">
+            <h3 class="modal-title" id="modalTitle">Add Employee</h3>
+            <button class="modal-close" onclick="closeModal()"><i class="bi bi-x-lg"></i></button>
+        </div>
+        <div class="modal-body">
+            <form id="employeeForm">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                    <div class="form-group">
+                        <label class="form-label">Employee ID *</label>
+                        <input type="text" id="formEmpId" class="form-input" placeholder="EMP006" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Full Name *</label>
+                        <input type="text" id="formName" class="form-input" placeholder="John Doe" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" id="formEmail" class="form-input" placeholder="john@example.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Mobile</label>
+                        <input type="text" id="formMobile" class="form-input" placeholder="9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <select id="formDepartment" class="form-input"><option value="">Select Department</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Designation</label>
+                        <select id="formDesignation" class="form-input"><option value="">Select Designation</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Joining Date</label>
+                        <input type="date" id="formJoiningDate" class="form-input">
+                    </div>
+                </div>
+                <!-- Temporary password — shown only when adding a new employee -->
+                <div id="passwordSection" class="form-group">
+                    <label class="form-label">Temporary Password *</label>
+                    <div style="position:relative">
+                        <input type="password" id="formPassword" class="form-input" placeholder="Set a temporary login password">
+                        <button type="button" onclick="toggleFormPassword()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:16px">
+                            <i class="bi bi-eye-fill" id="formPasswordEyeIcon"></i>
+                        </button>
+                    </div>
+                    <p style="font-size:11px;color:var(--text-muted);margin-top:6px">
+                        <i class="bi bi-info-circle"></i> Employee will be asked to reset this password on first login.
+                    </p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <textarea id="formAddress" class="form-input" placeholder="Enter address"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-outline" onclick="closeModal()">Cancel</button>
+            <button class="btn-primary-custom" onclick="saveEmployee()"><i class="bi bi-check-lg"></i> Save Employee</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/app.js"></script>
+<script src="../js/employee.js"></script>
+</body>
+</html>
